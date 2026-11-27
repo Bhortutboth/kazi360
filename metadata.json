@@ -1,0 +1,8 @@
+{
+  "name": "KAZI360",
+  "description": "Verified talent. Trusted work. Digital work passport and work-readiness platform for skilled refugees and displaced professionals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account metadata and role assignment",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["professional", "employer", "admin"] },
+        "organizationName": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "WorkPassportProfile": {
+      "title": "WorkPassportProfile",
+      "description": "Shareable professional Work Passport without private contact PII",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "passportId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "languages": { "type": "array", "description": "Max 12 languages" },
+        "education": { "type": "array", "description": "Max 20 education entries" },
+        "experience": { "type": "array", "description": "Max 30 experience entries" },
+        "isShareable": { "type": "boolean" },
+        "availability": { "type": "string", "enum": ["immediate", "two_weeks", "one_month", "unavailable"] },
+        "workMode": { "type": "string", "enum": ["remote", "hybrid", "onsite", "flexible"] },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "passportId", "fullName", "headline", "location", "isShareable", "createdAt", "updatedAt"]
+    },
+    "CredentialRecord": {
+      "title": "CredentialRecord",
+      "description": "Private uploaded credential and AI-extracted metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "documentType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "institution": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "qualification": { "type": "string", "maxLength": 160 },
+        "candidateName": { "type": "string", "maxLength": 120 },
+        "issueDate": { "type": "string", "maxLength": 40 },
+        "graduationYear": { "type": "string", "maxLength": 16 },
+        "relevantSkills": { "type": "array", "description": "Max 20 skill names" },
+        "sourceProvenance": { "type": "string", "enum": ["SELF_REPORTED", "AI_EXTRACTED", "EVIDENCE_PROVIDED", "EXTERNALLY_VERIFIED"] },
+        "verificationStatus": { "type": "string", "enum": ["pending", "evidence_provided", "needs_review", "verified", "rejected"] },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "storageUrl": { "type": "string", "maxLength": 600 },
+        "plainSummary": { "type": "string", "maxLength": 1200 },
+        "reviewerNotes": { "type": "string", "maxLength": 600 },
+        "isShareableSummary": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "documentType", "institution", "sourceProvenance", "verificationStatus", "isShareableSummary", "createdAt", "updatedAt"]
+    },
+    "SkillRecord": {
+      "title": "SkillRecord",
+      "description": "Documented skill with evidence count and confidence score",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "level": { "type": "string", "enum": ["foundational", "intermediate", "advanced", "expert"] },
+        "evidenceCount": { "type": "number" },
+        "confidenceScore": { "type": "number" },
+        "evidenceTypes": { "type": "array", "description": "Max 10 evidence types" },
+        "assessmentResult": { "type": "string", "maxLength": 120 },
+        "provenance": { "type": "string", "enum": ["SELF_REPORTED", "AI_EXTRACTED", "EVIDENCE_PROVIDED", "ASSESSMENT_VERIFIED", "EXTERNALLY_VERIFIED"] },
+        "isShareable": { "type": "boolean" },
+        "lastUpdated": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "level", "evidenceCount", "confidenceScore", "provenance", "isShareable", "createdAt", "updatedAt"]
+    },
+    "SkillEvidenceRecord": {
+      "title": "SkillEvidenceRecord",
+      "description": "Concrete evidence item linking a skill to a certificate, project, assessment, experience, or reference",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "skillName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "evidenceType": { "type": "string", "enum": ["certificate", "portfolio_project", "practical_assessment", "work_experience", "reference"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "provenance": { "type": "string", "enum": ["SELF_REPORTED", "AI_EXTRACTED", "EVIDENCE_PROVIDED", "ASSESSMENT_VERIFIED", "EXTERNALLY_VERIFIED"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "isShareable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "skillName", "evidenceType", "title", "provenance", "isShareable", "createdAt", "updatedAt"]
+    },
+    "AssessmentCatalogItem": {
+      "title": "AssessmentCatalogItem",
+      "description": "Practical skill assessment definition",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "skillName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "durationMinutes": { "type": "number" },
+        "difficulty": { "type": "string", "enum": ["foundational", "intermediate", "advanced"] },
+        "questionCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "skillName", "durationMinutes", "difficulty", "createdAt", "updatedAt"]
+    },
+    "AssessmentResultRecord": {
+      "title": "AssessmentResultRecord",
+      "description": "Completed practical skill assessment result",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "skillName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "score": { "type": "number" },
+        "competencyLevel": { "type": "string", "enum": ["foundational", "intermediate", "advanced", "expert"] },
+        "practicalTaskSummary": { "type": "string", "maxLength": 1500 },
+        "provenance": { "type": "string", "enum": ["ASSESSMENT_VERIFIED"] },
+        "isShareable": { "type": "boolean" },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "assessmentId", "skillName", "score", "competencyLevel", "provenance", "isShareable", "createdAt", "updatedAt"]
+    },
+    "PortfolioProjectRecord": {
+      "title": "PortfolioProjectRecord",
+      "description": "Portfolio project demonstrating applied skills",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "technologies": { "type": "array", "description": "Max 20 technologies" },
+        "projectUrl": { "type": "string", "maxLength": 500 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "screenshotUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "maxLength": 120 },
+        "outcome": { "type": "string", "maxLength": 600 },
+        "isShareable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "isShareable", "createdAt", "updatedAt"]
+    },
+    "ReferenceRecord": {
+      "title": "ReferenceRecord",
+      "description": "Professional reference contact (contains contact PII, owner/admin only)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "refereeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "organization": { "type": "string", "maxLength": 140 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "relationship": { "type": "string", "maxLength": 120 },
+        "endorsementSummary": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["self_reported", "evidence_provided", "verified"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "refereeName", "organization", "status", "createdAt", "updatedAt"]
+    },
+    "OpportunityRecord": {
+      "title": "OpportunityRecord",
+      "description": "Employer work opportunity",
+      "type": "object",
+      "properties": {
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "workMode": { "type": "string", "enum": ["remote", "hybrid", "onsite"] },
+        "contractType": { "type": "string", "enum": ["full_time", "part_time", "contract", "internship"] },
+        "compensation": { "type": "string", "maxLength": 120 },
+        "requiredSkills": { "type": "array", "description": "Max 20 skills" },
+        "preferredSkills": { "type": "array", "description": "Max 20 skills" },
+        "experienceLevel": { "type": "string", "maxLength": 100 },
+        "educationRequirement": { "type": "string", "maxLength": 140 },
+        "languageRequirement": { "type": "string", "maxLength": 120 },
+        "applicationDeadline": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["open", "closed", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employerId", "title", "organization", "location", "workMode", "contractType", "status", "createdAt", "updatedAt"]
+    },
+    "ApplicationRecord": {
+      "title": "ApplicationRecord",
+      "description": "Candidate application for an opportunity",
+      "type": "object",
+      "properties": {
+        "opportunityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "passportId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchScore": { "type": "number" },
+        "coverNote": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["submitted", "shortlisted", "interviewing", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["opportunityId", "userId", "employerId", "passportId", "status", "createdAt", "updatedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Weighted opportunity-candidate match breakdown",
+      "type": "object",
+      "properties": {
+        "opportunityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "overallScore": { "type": "number" },
+        "skillsScore": { "type": "number" },
+        "experienceScore": { "type": "number" },
+        "portfolioScore": { "type": "number" },
+        "requirementsScore": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["opportunityId", "userId", "employerId", "overallScore", "createdAt", "updatedAt"]
+    },
+    "ReadinessAssessmentRecord": {
+      "title": "ReadinessAssessmentRecord",
+      "description": "Work-readiness breakdown and informational legal checklist",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "overallScore": { "type": "number" },
+        "technicalScore": { "type": "number" },
+        "credentialScore": { "type": "number" },
+        "portfolioScore": { "type": "number" },
+        "professionalScore": { "type": "number" },
+        "legalScore": { "type": "number" },
+        "paymentScore": { "type": "number" },
+        "legalChecklist": { "type": "array", "description": "Max 20 checklist items" },
+        "missingEvidence": { "type": "array", "description": "Max 20 missing items" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "overallScore", "createdAt", "updatedAt"]
+    },
+    "PaymentProfileRecord": {
+      "title": "PaymentProfileRecord",
+      "description": "Private payment readiness profile",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "preferredMethod": { "type": "string", "maxLength": 100 },
+        "currency": { "type": "string", "maxLength": 12 },
+        "billingName": { "type": "string", "maxLength": 140 },
+        "payoutReference": { "type": "string", "maxLength": 140 },
+        "taxNote": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["incomplete", "ready", "verified"] },
+        "checklist": { "type": "array", "description": "Max 15 items" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "preferredMethod", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "InvoiceRecord": {
+      "title": "InvoiceRecord",
+      "description": "Professional invoice record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "serviceDescription": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 10 },
+        "issueDate": { "type": "string", "maxLength": 40 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "sent", "paid", "overdue"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "invoiceNumber", "clientName", "serviceDescription", "amount", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "VerificationRequestRecord": {
+      "title": "VerificationRequestRecord",
+      "description": "Admin verification queue entry for credentials or evidence",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "credentialId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "credentialTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "institution": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "evidence_provided", "needs_review", "verified", "rejected"] },
+        "reviewerNotes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "credentialId", "applicantName", "credentialTitle", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "User activity notification",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "read", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Private user account records" },
+    "/profiles/{profileId}": { "schema": { "$ref": "#/entities/WorkPassportProfile" }, "description": "Work Passport profiles" },
+    "/credentials/{credentialId}": { "schema": { "$ref": "#/entities/CredentialRecord" }, "description": "Private uploaded credentials" },
+    "/skills/{skillId}": { "schema": { "$ref": "#/entities/SkillRecord" }, "description": "Documented skills" },
+    "/skillEvidence/{evidenceId}": { "schema": { "$ref": "#/entities/SkillEvidenceRecord" }, "description": "Skill supporting evidence" },
+    "/assessments/{assessmentId}": { "schema": { "$ref": "#/entities/AssessmentCatalogItem" }, "description": "Technical assessment catalog" },
+    "/assessmentResults/{resultId}": { "schema": { "$ref": "#/entities/AssessmentResultRecord" }, "description": "Completed skill assessment results" },
+    "/portfolioProjects/{projectId}": { "schema": { "$ref": "#/entities/PortfolioProjectRecord" }, "description": "Portfolio project records" },
+    "/references/{referenceId}": { "schema": { "$ref": "#/entities/ReferenceRecord" }, "description": "Private reference contacts" },
+    "/opportunities/{opportunityId}": { "schema": { "$ref": "#/entities/OpportunityRecord" }, "description": "Employer opportunities" },
+    "/applications/{applicationId}": { "schema": { "$ref": "#/entities/ApplicationRecord" }, "description": "Opportunity applications" },
+    "/matches/{matchId}": { "schema": { "$ref": "#/entities/MatchRecord" }, "description": "Candidate-opportunity match scores" },
+    "/readinessAssessments/{readinessId}": { "schema": { "$ref": "#/entities/ReadinessAssessmentRecord" }, "description": "Work-readiness scores and checklists" },
+    "/paymentProfiles/{paymentProfileId}": { "schema": { "$ref": "#/entities/PaymentProfileRecord" }, "description": "Private payment readiness settings" },
+    "/invoices/{invoiceId}": { "schema": { "$ref": "#/entities/InvoiceRecord" }, "description": "Generated professional invoices" },
+    "/verificationRequests/{requestId}": { "schema": { "$ref": "#/entities/VerificationRequestRecord" }, "description": "Admin verification queue items" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationRecord" }, "description": "User activity notifications" }
+  }
+}
